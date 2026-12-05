@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Pages/Dashboard.xaml"/>
+        <ResourceDictionary Source="Pages/Services.xaml"/>
+        <ResourceDictionary Source="Pages/ServiceDetail.xaml"/>
+        <ResourceDictionary Source="Pages/Customers.xaml"/>
+        <ResourceDictionary Source="Pages/Stock.xaml"/>
+        <ResourceDictionary Source="Pages/Sales.xaml"/>
+        <ResourceDictionary Source="Pages/Cash.xaml"/>
+        <ResourceDictionary Source="Pages/Settings.xaml"/>
+        <ResourceDictionary Source="DialogTemplates.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

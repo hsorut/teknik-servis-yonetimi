@@ -1,0 +1,428 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TeknikServis.Desktop.ViewModels"
+                    xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure">
+
+    <DataTemplate DataType="{x:Type vm:ServiceDetailViewModel}">
+        <Grid ui:Ui.FocusOnError="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,16,20,20">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageBanners}" Focusable="False"/>
+
+                    <!-- Üst özet -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding D, Converter={StaticResource NotEmptyVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding D.ServiceNumber}" FontSize="20" FontWeight="SemiBold"/>
+                                    <ContentControl Content="{Binding D.Status}" ContentTemplate="{StaticResource StatusChip}" Margin="12,0,0,0" Focusable="False"/>
+                                    <Border Style="{StaticResource Chip}" Background="#F3E8FF" Margin="8,0,0,0" Visibility="{Binding D.IsWarrantyReturn, Converter={StaticResource BoolVis}}">
+                                        <TextBlock Text="Garanti dönüşü" Foreground="#6B21A8" FontSize="12" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <Border Style="{StaticResource Chip}" Background="#F1F5F9" Margin="8,0,0,0" Visibility="{Binding D.IsHistorical, Converter={StaticResource BoolVis}}">
+                                        <TextBlock Text="İçe aktarılmış geçmiş kayıt" Foreground="#334155" FontSize="12"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10">
+                                    <Run Text="Kabul:"/> <Run Text="{Binding D.AcceptedUtc, Converter={StaticResource Date}, ConverterParameter=time, Mode=OneWay}"/>
+                                    <Run Text="  ·  "/><Run Text="{Binding D.ArrivalMethod, Converter={StaticResource Label}, Mode=OneWay}"/>
+                                    <Run Text="  ·  Eski no:"/> <Run Text="{Binding D.LegacyNumber, Mode=OneWay, TargetNullValue=—}"/>
+                                </TextBlock>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Müşteri" Style="{StaticResource InfoLabel}"/>
+                                        <Button Style="{StaticResource GhostButton}" Command="{Binding OpenCustomerCommand}" HorizontalAlignment="Left" Margin="-8,-4,0,0" Padding="8,2">
+                                            <TextBlock><Run Text="{Binding D.CustomerName, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                        </Button>
+                                        <TextBlock Text="{Binding D.CustomerPhone}" Style="{StaticResource InfoValue}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Cihaz" Style="{StaticResource InfoLabel}"/>
+                                        <TextBlock Text="{Binding D.Device.DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource Muted}">
+                                            <Run Text="S/N:"/> <Run Text="{Binding D.Device.SerialNumber, Mode=OneWay, TargetNullValue=—}"/>
+                                            <Run Text="  ·  IMEI:"/> <Run Text="{Binding D.Device.Imei, Mode=OneWay, TargetNullValue=—}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Margin="0,6,0,0"><Run Text="Fiyat onayı: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding ApprovalText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" MinWidth="220" Margin="16,0,0,0">
+                                <Border Background="{StaticResource SubtleBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding BalanceTitle}" Style="{StaticResource Muted}"/>
+                                        <TextBlock Text="{Binding BalanceAmount}" FontSize="20" FontWeight="SemiBold"/>
+                                        <TextBlock Style="{StaticResource Muted}" FontSize="11.5">
+                                            <Run Text="Kesin ücret:"/> <Run Text="{Binding D.FinalPriceKurus, Converter={StaticResource Money}, ConverterParameter=—, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding PrimaryCommand}" Content="{Binding PrimaryText}" MinHeight="38"
+                                        Visibility="{Binding PrimaryText, Converter={StaticResource NotEmptyVis}}"/>
+                                <StackPanel Visibility="{Binding NeedsApprovalDecision, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Text="Onarım öncesi karar verin:" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Onay gerekiyor" Command="{Binding Do}" CommandParameter="approvalRequired" Margin="0,0,0,6"/>
+                                    <Button Content="Onay gerekmiyor" Command="{Binding Do}" CommandParameter="approvalNotRequired"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- İşlemler -->
+                    <WrapPanel Style="{StaticResource Toolbar}" Visibility="{Binding D, Converter={StaticResource NotEmptyVis}}">
+                        <Button Style="{StaticResource ToolButton}" Content="Kabul fişi" Command="{Binding Do}" CommandParameter="acceptanceDoc" Visibility="{Binding CanAcceptanceDoc, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Teslim belgesi" Command="{Binding Do}" CommandParameter="deliveryDoc" Visibility="{Binding CanDeliveryDoc, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Tahsilat ekle" Command="{Binding Do}" CommandParameter="payment" Visibility="{Binding CanAddPayment, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Teklif oluştur" Command="{Binding Do}" CommandParameter="quote" Visibility="{Binding CanCreateQuote, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Müşteri yanıtı" Command="{Binding Do}" CommandParameter="decision" Visibility="{Binding CanRecordDecision, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Onarıma başla" Command="{Binding Do}" CommandParameter="repair" Visibility="{Binding CanStartRepair, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="İncelemeye dön" Command="{Binding Do}" CommandParameter="backToInspection" Visibility="{Binding CanBackToInspection, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Parça bekliyor" Command="{Binding Do}" CommandParameter="parts" Visibility="{Binding CanWaitParts, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Parça kullan" Command="{Binding Do}" CommandParameter="consume" Visibility="{Binding CanConsumePart, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Dış servise gönder" Command="{Binding Do}" CommandParameter="extSend" Visibility="{Binding CanSendExternal, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Dış servisten dönüş" Command="{Binding Do}" CommandParameter="extReturn" Visibility="{Binding CanReturnExternal, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Teslime hazırla" Command="{Binding Do}" CommandParameter="complete" Visibility="{Binding CanComplete, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Elden teslim" Command="{Binding Do}" CommandParameter="deliver" Visibility="{Binding CanExit, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Kargoya ver" Command="{Binding Do}" CommandParameter="ship" Visibility="{Binding CanExit, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Onarıma dön" Command="{Binding Do}" CommandParameter="backToRepair" Visibility="{Binding CanReturnToRepair, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Alıcı teslim teyidi" Command="{Binding Do}" CommandParameter="confirm" Visibility="{Binding IsShipped, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="İade kargo" Command="{Binding Do}" CommandParameter="shipReturned" Visibility="{Binding IsShipped, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Garanti servisi aç" Command="{Binding Do}" CommandParameter="warranty" Visibility="{Binding CanWarranty, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Fotoğraf ekle" Command="{Binding Do}" CommandParameter="photos" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Kabul bilgisini düzelt" Command="{Binding Do}" CommandParameter="intake" Visibility="{Binding CanCorrectIntake, Converter={StaticResource BoolVis}}"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Cihazı düzelt" Command="{Binding Do}" CommandParameter="device"/>
+                        <Button Style="{StaticResource ToolButton}" Content="Servisi iptal et" Foreground="{StaticResource DangerBrush}" Command="{Binding Do}" CommandParameter="cancel"
+                                Visibility="{Binding CanCancel, Converter={StaticResource BoolVis}}"/>
+                    </WrapPanel>
+
+                    <TabControl Visibility="{Binding D, Converter={StaticResource NotEmptyVis}}">
+                        <!-- Özet -->
+                        <TabItem Header="Özet">
+                            <Border Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Bildirilen şikâyet" Style="{StaticResource InfoLabel}"/>
+                                        <TextBlock Text="{Binding D.Complaint}" Style="{StaticResource InfoValue}"/>
+                                        <TextBlock Text="Fiziksel durum" Style="{StaticResource InfoLabel}"/>
+                                        <TextBlock Style="{StaticResource InfoValue}">
+                                            <Run Text="{Binding D.DamageState, Mode=OneWay, Converter={StaticResource Label}}"/>
+                                            <Run Text="{Binding D.DamageNote, Mode=OneWay, StringFormat={}– {0}}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="Aksesuarlar" Style="{StaticResource InfoLabel}"/>
+                                        <ItemsControl ItemsSource="{Binding D.Accessories}" Margin="0,0,0,10">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock TextWrapping="Wrap"><Run Text="• "/><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" × "/><Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Note, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/><Run Text="  (geri verilen: "/><Run Text="{Binding ReturnedQuantity, Mode=OneWay, TargetNullValue=–}"/><Run Text=")"/></TextBlock>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="Geliş kargo bilgisi" Style="{StaticResource InfoLabel}" Visibility="{Binding D.Inbound, Converter={StaticResource NotEmptyVis}}"/>
+                                        <TextBlock Style="{StaticResource InfoValue}" Visibility="{Binding D.Inbound, Converter={StaticResource NotEmptyVis}}">
+                                            <Run Text="{Binding D.Inbound.Carrier, Mode=OneWay}"/> <Run Text="{Binding D.Inbound.TrackingNumber, Mode=OneWay}"/>
+                                            <Run Text="{Binding D.Inbound.MissingTrackingReason, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/>
+                                        </TextBlock>
+                                        <StackPanel Visibility="{Binding D.PreviousServiceId, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Önceki servis (garanti)" Style="{StaticResource InfoLabel}"/>
+                                            <Button Style="{StaticResource GhostButton}" Content="{Binding D.PreviousServiceNumber}" HorizontalAlignment="Left" Margin="-8,-4,0,8"
+                                                    Command="{Binding OpenServiceCommand}" CommandParameter="{Binding D.PreviousServiceId}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding D.FollowUpServices, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Bağlı garanti/düzeltme kayıtları" Style="{StaticResource InfoLabel}"/>
+                                            <ItemsControl ItemsSource="{Binding D.FollowUpServices}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource GhostButton}" Content="{Binding ServiceNumber}" HorizontalAlignment="Left" Margin="-8,0,0,0"
+                                                                Command="{Binding DataContext.OpenServiceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Id}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding D.DuplicateVisitReason, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Ayrı ziyaret gerekçesi" Style="{StaticResource InfoLabel}"/>
+                                            <TextBlock Text="{Binding D.DuplicateVisitReason}" Style="{StaticResource InfoValue}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Teknik inceleme notu (iç not; belgeye çıkmaz)" Style="{StaticResource InfoLabel}"/>
+                                        <TextBox Text="{Binding InspectionNote, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MinHeight="70" MaxLength="2000"
+                                                 IsReadOnly="{Binding IsOpen, Converter={StaticResource Not}}" ui:Ui.Key="InspectionNote"/>
+                                        <Button Content="Notu kaydet" Command="{Binding SaveNoteCommand}" HorizontalAlignment="Left" Margin="0,6,0,12" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="Sonuç" Style="{StaticResource InfoLabel}"/>
+                                        <TextBlock Text="{Binding D.Outcome, Converter={StaticResource Label}, ConverterParameter=—}" Style="{StaticResource InfoValue}"/>
+                                        <TextBlock Text="İşlem / teknik özet" Style="{StaticResource InfoLabel}"/>
+                                        <TextBlock Text="{Binding D.TechnicalSummary, TargetNullValue=—}" Style="{StaticResource InfoValue}"/>
+                                        <StackPanel Visibility="{Binding D.UnrepairedReason, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Tamirsiz iade gerekçesi" Style="{StaticResource InfoLabel}"/>
+                                            <TextBlock Text="{Binding D.UnrepairedReason}" Style="{StaticResource InfoValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding D.PriceReductionReason, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Fiyat düşürme gerekçesi" Style="{StaticResource InfoLabel}"/>
+                                            <TextBlock Text="{Binding D.PriceReductionReason}" Style="{StaticResource InfoValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding D.CancelReason, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="İptal gerekçesi" Style="{StaticResource InfoLabel}"/>
+                                            <TextBlock Text="{Binding D.CancelReason}" Style="{StaticResource InfoValue}" Foreground="#991B1B"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding D.Note, Converter={StaticResource NotEmptyVis}}">
+                                            <TextBlock Text="Aktarım notu" Style="{StaticResource InfoLabel}"/>
+                                            <TextBlock Text="{Binding D.Note}" Style="{StaticResource InfoValue}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </TabItem>
+
+                        <!-- Teklif / Onay -->
+                        <TabItem Header="Teklif / Onay">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8"><Run Text="Onay durumu: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding ApprovalText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                <DataGrid ItemsSource="{Binding D.Quotes}" MinHeight="120" RowHeight="40">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Sürüm" Binding="{Binding Version}" Width="60" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="İş açıklaması" Binding="{Binding Description}" Width="*">
+                                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/></Style></DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Fiyat" Binding="{Binding PriceKurus, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Oluşturma" Binding="{Binding CreatedUtc, Converter={StaticResource Date}, ConverterParameter=time}" Width="118" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Karar" Binding="{Binding Decision, Converter={StaticResource Label}, ConverterParameter='Yanıt bekleniyor'}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Karar tarihi" Binding="{Binding DecisionDate, Converter={StaticResource Date}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Kanal" Binding="{Binding Channel, Converter={StaticResource Label}}" Width="80" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Not" Binding="{Binding DecisionNote}" Width="140" ElementStyle="{StaticResource CellText}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="Önceki teklif ve kararlar değiştirilmez. Fiyat artışı veya kapsam değişikliğinde yeni sürüm açılır ve yeniden onay alınır."/>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- İşlem ve parçalar -->
+                        <TabItem Header="İşlem ve parçalar">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="Parça ihtiyacı ekle" Command="{Binding Do}" CommandParameter="need" Margin="0,0,8,0" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}"/>
+                                        <Button Content="Parça kullan" Command="{Binding Do}" CommandParameter="consume" Visibility="{Binding CanConsumePart, Converter={StaticResource BoolVis}}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Parça ihtiyaç listesi (stok düşürmez)" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding D.PartNeeds}" MinHeight="60" MaxHeight="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Parça" Binding="{Binding Description}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Adet" Binding="{Binding Quantity}" Width="60" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Elde" Binding="{Binding OnHand, TargetNullValue=–}" Width="60" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Not" Binding="{Binding Note}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTemplateColumn Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="Çıkar" Style="{StaticResource GhostButton}" Command="{Binding DataContext.PartAction, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Text="Kullanılan parçalar (stoktan düşülen)" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                                <DataGrid ItemsSource="{Binding D.PartUsages}" MinHeight="60" MaxHeight="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tarih" Binding="{Binding Date, Converter={StaticResource Date}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Stok kodu" Binding="{Binding Sku}" Width="110" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Parça" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Adet" Binding="{Binding Quantity}" Width="56" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Geri alınan" Binding="{Binding ReturnedQuantity}" Width="84" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Net maliyet" Binding="{Binding NetCostKurus, Converter={StaticResource Money}}" Width="104" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTemplateColumn Width="120">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="Stoğa geri al" Style="{StaticResource GhostButton}" Command="{Binding DataContext.PartAction, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Text="Dış servis kayıtları" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+                                <DataGrid ItemsSource="{Binding D.ExternalVisits}" MinHeight="60" MaxHeight="200">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Firma" Binding="{Binding Company}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Amaç" Binding="{Binding Purpose, Converter={StaticResource Label}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Gönderim" Binding="{Binding SentDate, Converter={StaticResource Date}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Dönüş" Binding="{Binding ReturnedDate, Converter={StaticResource Date}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="İşlem notu" Binding="{Binding ReturnNote}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- Tahsilatlar -->
+                        <TabItem Header="Tahsilatlar">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,10,0" MinWidth="150">
+                                        <StackPanel><TextBlock Text="Kesin ücret" Style="{StaticResource Muted}"/><TextBlock Text="{Binding D.Balance.FinalPriceKurus, Converter={StaticResource Money}, ConverterParameter=Bekleniyor}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,10,0" MinWidth="150">
+                                        <StackPanel><TextBlock Text="Net tahsilat" Style="{StaticResource Muted}"/><TextBlock Text="{Binding D.Balance.NetCollectedKurus, Converter={StaticResource Money}}" FontSize="16" FontWeight="SemiBold"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,10,0" MinWidth="150">
+                                        <StackPanel><TextBlock Text="Kalan borç" Style="{StaticResource Muted}"/><TextBlock Text="{Binding D.Balance.RemainingKurus, Converter={StaticResource Money}, ConverterParameter=—}" FontSize="16" FontWeight="SemiBold" Foreground="#9A3412"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Card}" Padding="12,8" MinWidth="150">
+                                        <StackPanel><TextBlock Text="Fazla tahsilat" Style="{StaticResource Muted}"/><TextBlock Text="{Binding D.Balance.OverpaidKurus, Converter={StaticResource Money}, ConverterParameter=—}" FontSize="16" FontWeight="SemiBold" Foreground="#B91C1C"/></StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Tahsilat / kapora ekle" Style="{StaticResource PrimaryButton}" Command="{Binding Do}" CommandParameter="payment"
+                                            Visibility="{Binding CanAddPayment, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock Text="Tahsilat, iade ve düzeltmeler" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding D.Payments}" MinHeight="80" MaxHeight="260">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tarih" Binding="{Binding Date, Converter={StaticResource Date}}" Width="88" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Hareket" Binding="{Binding Type, Converter={StaticResource Label}}" Width="150" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Yöntem" Binding="{Binding Method, Converter={StaticResource Label}}" Width="90" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTemplateColumn Header="Tutar" Width="110">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding SignedAmount, Converter={StaticResource Money}}" Foreground="{Binding SignedAmount, Converter={StaticResource SignBrush}}" HorizontalAlignment="Right" VerticalAlignment="Center"/></DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Açıklama / gerekçe" Binding="{Binding Description}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTemplateColumn Width="170">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Content="İade et" Style="{StaticResource GhostButton}" Command="{Binding DataContext.RefundPaymentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"
+                                                                Visibility="{Binding RefundableKurus, Converter={StaticResource NotEmptyVis}}"/>
+                                                        <Button Content="Düzelt" Style="{StaticResource GhostButton}" Command="{Binding DataContext.CorrectPaymentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <DockPanel Margin="0,14,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Servise bağlı gider ekle" Command="{Binding Do}" CommandParameter="expense"/>
+                                    <TextBlock Text="Servise bağlı doğrudan giderler (dış servis, kargo…)" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding D.LinkedExpenses}" MinHeight="60" MaxHeight="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tarih" Binding="{Binding Date, Converter={StaticResource Date}}" Width="88" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Hareket" Binding="{Binding Type, Converter={StaticResource Label}}" Width="140" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Kategori" Binding="{Binding Category}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Tutar" Binding="{Binding SignedAmount, Converter={StaticResource Money}}" Width="110" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Açıklama" Binding="{Binding Description}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTemplateColumn Width="170">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Content="Gider iadesi" Style="{StaticResource GhostButton}" Command="{Binding DataContext.RefundExpenseCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"
+                                                                Visibility="{Binding RefundableKurus, Converter={StaticResource NotEmptyVis}}"/>
+                                                        <Button Content="Düzelt" Style="{StaticResource GhostButton}" Command="{Binding DataContext.CorrectExpenseCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- Teslim / Kargo -->
+                        <TabItem Header="Teslim / Kargo">
+                            <StackPanel>
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,10" Visibility="{Binding D.DeliveredToName, Converter={StaticResource NotEmptyVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Elden teslim" Style="{StaticResource SectionTitle}"/>
+                                        <TextBlock><Run Text="Teslim alan: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding D.DeliveredToName, Mode=OneWay}" FontWeight="SemiBold"/>
+                                            <Run Text="   Tarih/saat: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding D.DeliveredAtUtc, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}"/></TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Kargo hareketleri (geliş ve dönüş ayrı tutulur)" Style="{StaticResource SectionTitle}"/>
+                                <DataGrid ItemsSource="{Binding D.Shipments}" MinHeight="80">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Yön" Binding="{Binding Direction, Converter={StaticResource Label}}" Width="60" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Firma" Binding="{Binding Carrier}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Takip no" Binding="{Binding TrackingNumber}" Width="130" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Çıkış" Binding="{Binding ShippedDate, Converter={StaticResource Date}}" Width="88" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Teslim teyidi" Binding="{Binding DeliveryConfirmedDate, Converter={StaticResource Date}}" Width="96" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Adres / not" Binding="{Binding RecipientAddress}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="İade gerekçesi" Binding="{Binding ReturnReason}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- Belgeler ve fotoğraflar -->
+                        <TabItem Header="Belgeler ve fotoğraflar">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="Kabul fişi" Command="{Binding Do}" CommandParameter="acceptanceDoc" Margin="0,0,8,0" Visibility="{Binding CanAcceptanceDoc, Converter={StaticResource BoolVis}}"/>
+                                        <Button Content="Kabul fişi – yeni sürüm" Command="{Binding Do}" CommandParameter="acceptanceNew" Margin="0,0,8,0" Visibility="{Binding CanAcceptanceDoc, Converter={StaticResource BoolVis}}"/>
+                                        <Button Content="Teslim belgesi" Command="{Binding Do}" CommandParameter="deliveryDoc" Visibility="{Binding CanDeliveryDoc, Converter={StaticResource BoolVis}}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Belgeler" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding D.Documents}" MinHeight="60" MaxHeight="220" ui:Ui.RowDoubleClick="{Binding OpenDocumentCommand}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Belge" Binding="{Binding Kind, Converter={StaticResource Label}}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Başlık" Binding="{Binding Title}" Width="140" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Sürüm" Binding="{Binding Version}" Width="60" ElementStyle="{StaticResource RightCell}"/>
+                                        <DataGridTextColumn Header="Oluşturma" Binding="{Binding CreatedUtc, Converter={StaticResource Date}, ConverterParameter=time}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTextColumn Header="Gerekçe" Binding="{Binding Reason}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                        <DataGridTemplateColumn Width="110">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="Aç / yazdır" Style="{StaticResource GhostButton}" Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <DockPanel Margin="0,14,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Fotoğraf ekle" Command="{Binding Do}" CommandParameter="photos"/>
+                                    <TextBlock Text="Cihaz fotoğrafları (iç kayıt; belgelere çıkmaz)" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0"/>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Photos}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource TileButton}" Padding="4" Margin="0,0,10,10" Width="170" Height="140"
+                                                    Command="{Binding DataContext.OpenPhotoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    ToolTip="{Binding Photo.OriginalName}">
+                                                <Image Source="{Binding Thumbnail}" Stretch="Uniform"/>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- Geçmiş -->
+                        <TabItem Header="Geçmiş">
+                            <DataGrid ItemsSource="{Binding D.Events}" MinHeight="120">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Zaman" Binding="{Binding OccurredUtc, Converter={StaticResource Date}, ConverterParameter=time}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Önceki durum" Binding="{Binding FromStatus, Converter={StaticResource Label}, ConverterParameter=—}" Width="120" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTemplateColumn Header="Yeni durum" Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><ContentControl Content="{Binding ToStatus}" ContentTemplate="{StaticResource StatusChip}" Focusable="False"/></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Açıklama / gerekçe" Binding="{Binding Reason}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Kullanıcı" Binding="{Binding Actor}" Width="80" ElementStyle="{StaticResource CellText}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                    </TabControl>
+                </StackPanel>
+            </ScrollViewer>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BusyOverlay}" Focusable="False"/>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

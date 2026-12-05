@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Kimlik pencerelerinin ortak marka paneli -->
+    <DataTemplate x:Key="BrandPanel">
+        <Border Background="{StaticResource NavBrush}" Padding="28">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                    <Image Source="/Assets/logo.png" Width="40" Height="40"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Teknik Servis" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Yönetimi" Foreground="#94A3B8" FontSize="13"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Bottom">
+                    <TextBlock Text="Servis, satış, stok ve kasa tek yerde." Foreground="#E2E8F0" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Foreground="#94A3B8" FontSize="12" TextWrapping="Wrap"
+                               Text="Tüm veriler bu bilgisayarda saklanır; uygulama internet bağlantısı gerektirmez."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

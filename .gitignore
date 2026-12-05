@@ -1,0 +1,34 @@
+# Derleme çıktıları
+bin/
+obj/
+artifacts/
+installer/Output/
+
+# Test sonuçları
+TestResults/
+*.trx
+*.coverage
+
+# IDE ve kullanıcıya özel dosyalar
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+*.swp
+
+# Uygulama verisi, veritabanı ve yedekler (hiçbir zaman depoya girmez)
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+TeknikServis-Yedek-*.zip
+Logs/
+*.log
+
+# İşletim sistemi / OneDrive / Office geçici dosyaları
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

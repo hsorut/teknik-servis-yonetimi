@@ -1,0 +1,221 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TeknikServis.Desktop.ViewModels"
+                    xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure">
+
+    <Style x:Key="CountTile" TargetType="Button" BasedOn="{StaticResource TileButton}">
+        <Setter Property="Margin" Value="0,0,12,12"/>
+        <Setter Property="Width" Value="196"/>
+        <Setter Property="Height" Value="96"/>
+    </Style>
+    <Style x:Key="TileIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+    <Style x:Key="KpiLabel" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+    <Style x:Key="KpiValue" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,3,0,0"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="CardLink" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,-5,-8,0"/>
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,16,20,20">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageBanners}" Focusable="False"/>
+                    <TextBlock Text="{Binding TodayText}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+
+                    <!-- Hızlı işlemler -->
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewServiceCommand}" Margin="0,0,10,10" MinHeight="40" Padding="18,8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Foreground="White" Margin="0,0,10,0"/><TextBlock Text="Yeni Servis" FontSize="14"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding NewSaleCommand}" Margin="0,0,10,10" MinHeight="40" Padding="18,8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7BF;" Style="{StaticResource Icon}" Margin="0,0,10,0"/><TextBlock Text="Yeni Satış" FontSize="14"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding AddCashCommand}" Margin="0,0,10,10" MinHeight="40" Padding="18,8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Icon}" Margin="0,0,10,0"/><TextBlock Text="Gelir/Gider Ekle" FontSize="14"/></StackPanel>
+                        </Button>
+                    </WrapPanel>
+
+                    <Border Style="{StaticResource WarningBanner}" HorizontalAlignment="Left" MaxWidth="1028" Margin="0,0,0,14"
+                            Visibility="{Binding BackupWarning, Converter={StaticResource NotEmptyVis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Yedekleme ayarları" Command="{Binding BackupCommand}" Margin="12,0,0,0"/>
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource WarningBrush}" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding BackupWarning}" TextWrapping="Wrap" Foreground="#92400E" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Text="Durum özeti" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource CountTile}" Command="{Binding OpenListCommand}" CommandParameter="open" ToolTip="Açık servis listesini aç">
+                            <DockPanel>
+                                <TextBlock Text="&#xE90F;" Style="{StaticResource TileIcon}" Foreground="{StaticResource PrimaryBrush}"/>
+                                <StackPanel>
+                                    <TextBlock Text="Açık servis" Style="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding Counts.OpenServices, TargetNullValue=–}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource CountTile}" Command="{Binding OpenListCommand}" CommandParameter="approval" ToolTip="Onay bekleyen servisleri aç">
+                            <DockPanel>
+                                <TextBlock Text="&#xE823;" Style="{StaticResource TileIcon}" Foreground="#92400E"/>
+                                <StackPanel>
+                                    <TextBlock Text="Onay bekleyen" Style="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding Counts.AwaitingApproval, TargetNullValue=–}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="#92400E"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource CountTile}" Command="{Binding OpenListCommand}" CommandParameter="ready" ToolTip="Teslime hazır servisleri aç">
+                            <DockPanel>
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource TileIcon}" Foreground="#166534"/>
+                                <StackPanel>
+                                    <TextBlock Text="Teslime hazır" Style="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding Counts.ReadyForDelivery, TargetNullValue=–}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="#166534"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource CountTile}" Command="{Binding OpenListCommand}" CommandParameter="shipped" ToolTip="Kargodaki servisleri aç">
+                            <DockPanel>
+                                <TextBlock Text="&#xE7B8;" Style="{StaticResource TileIcon}" Foreground="#115E59"/>
+                                <StackPanel>
+                                    <TextBlock Text="Kargoda" Style="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding Counts.Shipped, TargetNullValue=–}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="#115E59"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Style="{StaticResource CountTile}" Command="{Binding OpenLowStockCommand}" ToolTip="Düşük stoklu ürünleri aç">
+                            <DockPanel>
+                                <TextBlock Text="&#xE7BA;" Style="{StaticResource TileIcon}" Foreground="#9A3412"/>
+                                <StackPanel>
+                                    <TextBlock Text="Düşük stok" Style="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding Counts.LowStock, TargetNullValue=–}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="#9A3412"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- Grafikler: geniş ekranda sayaç satırıyla aynı genişlikte biter -->
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="1028"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*" MinWidth="380"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="2*" MinWidth="280"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Kasa akışı (son 30 gün) -->
+                            <Border Style="{StaticResource Card}" Padding="16,14,16,10">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button Style="{StaticResource CardLink}" Command="{Binding OpenCashCommand}" ToolTip="Kasa ve raporları aç">
+                                            <StackPanel Orientation="Horizontal"><TextBlock Text="Kasaya git"/><TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="11" Margin="6,1,0,0"/></StackPanel>
+                                        </Button>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0">
+                                            <Run Text="Kasa akışı"/><Run Text="  ·  son 30 gün" FontWeight="Normal" FontSize="12.5" Foreground="{StaticResource MutedTextBrush}"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <Grid Margin="0,10,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,12,0" ToolTip="Bugünkü tahsilatlar − müşteri iadeleri (ödeme hareket tarihine göre)">
+                                            <TextBlock Text="Bugünün net tahsilatı" Style="{StaticResource KpiLabel}"/>
+                                            <TextBlock Text="{Binding Counts.TodayNetCollectionKurus, Converter={StaticResource Money}, ConverterParameter=–}" Style="{StaticResource KpiValue}"
+                                                       Foreground="{Binding Counts.TodayNetCollectionKurus, Converter={StaticResource SignBrush}}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,12,0" ToolTip="Son 30 günün net geliri (iadeler ve düzeltmeler düşülmüş)">
+                                            <StackPanel Orientation="Horizontal"><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource ChartIncomeBrush}"/><TextBlock Text="Gelir" Style="{StaticResource KpiLabel}"/></StackPanel>
+                                            <TextBlock Text="{Binding Trend.IncomeKurus, Converter={StaticResource Money}, ConverterParameter=–}" Style="{StaticResource KpiValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" ToolTip="Son 30 günün net gideri (gider iadeleri ve düzeltmeler düşülmüş)">
+                                            <StackPanel Orientation="Horizontal"><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource ChartExpenseBrush}"/><TextBlock Text="Gider" Style="{StaticResource KpiLabel}"/></StackPanel>
+                                            <TextBlock Text="{Binding Trend.ExpenseKurus, Converter={StaticResource Money}, ConverterParameter=–}" Style="{StaticResource KpiValue}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <ui:CashFlowChart Trend="{Binding Trend}" PointCommand="{Binding OpenCashRangeCommand}" Height="190"
+                                                      ClickHint="Tıklayın: o günün kasa hareketleri"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Açık servislerin durum dağılımı -->
+                            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,14,16,10">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                        <Button Style="{StaticResource CardLink}" Command="{Binding OpenListCommand}" CommandParameter="open" ToolTip="Tüm açık servisleri listele">
+                                            <StackPanel Orientation="Horizontal"><TextBlock Text="Tümü"/><TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="11" Margin="6,1,0,0"/></StackPanel>
+                                        </Button>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0">
+                                            <Run Text="Açık servisler"/><Run Text="  ·  duruma göre" FontWeight="Normal" FontSize="12.5" Foreground="{StaticResource MutedTextBrush}"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Text="Şu anda açık servis yok." Style="{StaticResource Muted}" Margin="0,4,0,8"
+                                               Visibility="{Binding OpenTotal, Converter={StaticResource NotEmptyVis}, ConverterParameter=invert}"/>
+                                    <ItemsControl ItemsSource="{Binding StatusBars}" Margin="-8,0" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource ListRowButton}" Padding="8,4"
+                                                        Command="{Binding DataContext.OpenStatusCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding Parameter}" AutomationProperties.Name="{Binding Label}">
+                                                    <Button.ToolTip>
+                                                        <TextBlock><Run Text="{Binding Label, Mode=OneWay}"/><Run Text=" durumundaki servisleri listele"/></TextBlock>
+                                                    </Button.ToolTip>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="112"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="40"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="Lbl" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        <Grid Grid.Column="1" Height="10" VerticalAlignment="Center" Margin="4,0,8,0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="{Binding Ratio, Converter={StaticResource RatioStar}}"/>
+                                                                <ColumnDefinition Width="{Binding Ratio, Converter={StaticResource RatioStar}, ConverterParameter=rest}"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Background="#64748B" CornerRadius="0,4,4,0"/>
+                                                        </Grid>
+                                                        <TextBlock x:Name="Val" Grid.Column="2" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                                    </Grid>
+                                                </Button>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsZero}" Value="True">
+                                                        <Setter TargetName="Lbl" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                                                        <Setter TargetName="Val" Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+                                                        <Setter TargetName="Val" Property="FontWeight" Value="Normal"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BusyOverlay}" Focusable="False"/>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

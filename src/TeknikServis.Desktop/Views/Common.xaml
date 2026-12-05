@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Hata ve bilgi bantları (sayfa modeline bağlanır) -->
+    <DataTemplate x:Key="PageBanners">
+        <StackPanel>
+            <Border Style="{StaticResource ErrorBanner}" Margin="0,0,0,12" Visibility="{Binding ErrorBanner, Converter={StaticResource NotEmptyVis}}">
+                <DockPanel>
+                    <TextBlock Text="&#xE783;" Style="{StaticResource Icon}" Foreground="{StaticResource DangerBrush}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="{Binding ErrorBanner}" TextWrapping="Wrap" Foreground="#991B1B"/>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12" Visibility="{Binding InfoBanner, Converter={StaticResource NotEmptyVis}}">
+                <DockPanel>
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="{Binding InfoBanner}" TextWrapping="Wrap" Foreground="#1E3A8A"/>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Meşgul katmanı -->
+    <DataTemplate x:Key="BusyOverlay">
+        <Border Background="#99F3F4F6" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}">
+            <Border Background="White" CornerRadius="8" Padding="20,14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" Width="200" Height="4"/>
+                    <TextBlock Text="{Binding BusyText, TargetNullValue=Yükleniyor…}" HorizontalAlignment="Center" Margin="0,8,0,0" Foreground="{StaticResource MutedTextBrush}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </DataTemplate>
+
+    <!-- Sayfalama -->
+    <DataTemplate x:Key="Pager">
+        <DockPanel Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Command="{Binding PrevCommand}" Margin="0,0,6,0" ToolTip="Önceki sayfa">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE76B;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,6,0"/><TextBlock Text="Önceki"/></StackPanel>
+                </Button>
+                <Button Command="{Binding NextCommand}" ToolTip="Sonraki sayfa">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Sonraki"/><TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="11" Margin="6,0,0,0"/></StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Text="{Binding Results.Summary}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- Boş sonuç -->
+    <DataTemplate x:Key="EmptyState">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
+            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="28" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding}" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,8,0,0" TextAlignment="Center"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Bilgi satırı (etiket + değer) -->
+    <Style x:Key="InfoLabel" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
+    </Style>
+    <Style x:Key="InfoValue" TargetType="TextBlock" BasedOn="{StaticResource ValueText}">
+        <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+
+    <Style x:Key="Toolbar" TargetType="WrapPanel">
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+</ResourceDictionary>

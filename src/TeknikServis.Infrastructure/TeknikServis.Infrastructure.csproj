@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>TeknikServis.Infrastructure</RootNamespace>
+    <AssemblyName>TeknikServis.Infrastructure</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="PDFsharp-MigraDoc-WPF" />
+    <PackageReference Include="SharpZipLib" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TeknikServis.Core\TeknikServis.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\NotoSans-Regular.ttf" LogicalName="TeknikServis.Fonts.NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Fonts\NotoSans-Bold.ttf" LogicalName="TeknikServis.Fonts.NotoSans-Bold.ttf" />
+    <EmbeddedResource Include="Fonts\NotoSans-Italic.ttf" LogicalName="TeknikServis.Fonts.NotoSans-Italic.ttf" />
+    <None Include="Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="Licenses\NotoSans-OFL.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TeknikServis.Tests" />
+  </ItemGroup>
+</Project>

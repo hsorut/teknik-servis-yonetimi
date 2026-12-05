@@ -1,0 +1,141 @@
+<Window x:Class="TeknikServis.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure"
+        Title="Teknik Servis Yönetimi" Width="1280" Height="760" MinWidth="960" MinHeight="540"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" FontFamily="Segoe UI" FontSize="13"
+        Background="{StaticResource AppBackgroundBrush}" Icon="/Assets/app.ico" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl+Shift" Command="{Binding NewServiceCommand}"/>
+        <KeyBinding Key="L" Modifiers="Ctrl+Shift" Command="{Binding LockCommand}"/>
+        <KeyBinding Key="Back" Modifiers="Alt" Command="{Binding BackCommand}"/>
+    </Window.InputBindings>
+    <Grid>
+        <Grid x:Name="Shell">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.IsLocked}" Value="True">
+                            <Setter Property="Visibility" Value="Hidden"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol menü -->
+            <DockPanel Background="{StaticResource NavBrush}">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,16,12,18">
+                    <Image Source="/Assets/logo.png" Width="30" Height="30"/>
+                    <TextBlock Text="{Binding BusinessName}" Foreground="White" FontWeight="SemiBold" FontSize="13.5" Margin="10,0,0,0"
+                               VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="130"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,0,8,12">
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding LockCommand}" Foreground="{StaticResource NavTextBrush}" HorizontalContentAlignment="Left"
+                            ToolTip="Ekranı kilitle (Ctrl+Shift+L)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" Margin="0,0,10,0"/>
+                            <TextBlock Text="Kilitle"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Dashboard"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Dashboard}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Ana Sayfa"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Services"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Services}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Servisler"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Customers"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Customers}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE716;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Müşteriler"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Stock"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Stock}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7B8;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Stok"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Sales"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Sales}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7BF;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Satışlar"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Cash"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Cash}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Kasa ve Raporlar"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                                 IsChecked="{Binding Navigator.Section, Mode=TwoWay, Converter={StaticResource SectionEq}, ConverterParameter=Settings}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource Icon}" Margin="0,0,12,0"/><TextBlock Text="Ayarlar"/></StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- İçerik -->
+            <DockPanel Grid.Column="1">
+                <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding NewServiceCommand}" ToolTip="Yeni servis kabulü (Ctrl+Shift+N)">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Foreground="White" Margin="0,0,8,0" FontSize="12"/>
+                                <TextBlock Text="Yeni Servis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding BackCommand}" Margin="0,0,8,0" ToolTip="Geri (Alt+Geri)"
+                                Visibility="{Binding Navigator.Current.CanGoBack, Converter={StaticResource BoolVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}" Margin="0,0,6,0"/>
+                                <TextBlock Text="Geri"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding Navigator.Current.Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </Border>
+                <Grid>
+                    <ContentControl Content="{Binding Navigator.Current}" Focusable="False"/>
+                    <!-- Bildirim şeridi -->
+                    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,18" CornerRadius="8" Padding="16,10" MaxWidth="640"
+                            Visibility="{Binding Notifier.Message, Converter={StaticResource NotEmptyVis}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#1F2937"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Notifier.IsError}" Value="True">
+                                        <Setter Property="Background" Value="#B91C1C"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="{StaticResource IconFont}" Style="{StaticResource GhostButton}" Foreground="White"
+                                    Command="{Binding Notifier.DismissCommand}" Margin="12,0,0,0" Padding="4" ToolTip="Kapat"/>
+                            <TextBlock Text="{Binding Notifier.Message}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Grid>
+
+        <!-- Kilit ekranı -->
+        <Grid Background="{StaticResource NavBrush}" Visibility="{Binding Session.IsLocked, Converter={StaticResource BoolVis}}">
+            <Border Background="White" CornerRadius="10" Padding="32" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    DataContext="{Binding Unlock}" ui:Ui.FocusOnError="True">
+                <StackPanel>
+                    <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="28" Foreground="{StaticResource PrimaryBrush}" HorizontalAlignment="Left"/>
+                    <TextBlock Text="Oturum kilitlendi" Style="{StaticResource PageTitle}" Margin="0,10,0,4"/>
+                    <TextBlock Text="Açık formlarınız korunuyor. Devam etmek için yönetici parolasını girin." Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+                    <ui:FormField Label="Parola" Error="{Binding Errors[Password]}">
+                        <PasswordBox x:Name="UnlockPassword" ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" ui:Ui.Key="Password" MaxLength="128"
+                                     ui:Ui.EnterCommand="{Binding LoginCommand}"/>
+                    </ui:FormField>
+                    <Button Style="{StaticResource PrimaryButton}" Content="Kilidi aç" Command="{Binding LoginCommand}" HorizontalAlignment="Stretch" MinHeight="36"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Parolamı unuttum (kurtarma kodu)" Command="{Binding ForgotCommand}" HorizontalAlignment="Left" Margin="-8,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

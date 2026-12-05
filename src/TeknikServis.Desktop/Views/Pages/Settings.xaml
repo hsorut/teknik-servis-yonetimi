@@ -1,0 +1,228 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TeknikServis.Desktop.ViewModels"
+                    xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure">
+
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <Grid ui:Ui.FocusOnError="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,16,20,20" MaxWidth="980" HorizontalAlignment="Left">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageBanners}" Focusable="False"/>
+
+                    <!-- İşletme bilgileri -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="İşletme bilgileri ve belge başlığı" Style="{StaticResource SectionTitle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <ui:FormField Label="İşletme unvanı" IsRequired="True" Error="{Binding Errors[BusinessName]}">
+                                        <TextBox Text="{Binding BusinessName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" ui:Ui.Key="BusinessName"/>
+                                    </ui:FormField>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <ui:FormField Label="Telefon" Error="{Binding Errors[Phone]}">
+                                            <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" ui:Ui.Key="Phone"/>
+                                        </ui:FormField>
+                                        <ui:FormField Grid.Column="2" Label="E-posta" Error="{Binding Errors[Email]}">
+                                            <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" MaxLength="254" ui:Ui.Key="Email"/>
+                                        </ui:FormField>
+                                    </Grid>
+                                    <ui:FormField Label="Adres" Error="{Binding Errors[Address]}">
+                                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MinHeight="52" MaxLength="500" ui:Ui.Key="Address"/>
+                                    </ui:FormField>
+                                    <ui:FormField Label="Vergi dairesi / no (isteğe bağlı)" Error="{Binding Errors[TaxInfo]}">
+                                        <TextBox Text="{Binding TaxInfo, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" ui:Ui.Key="TaxInfo"/>
+                                    </ui:FormField>
+                                    <Button Content="Bilgileri kaydet" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Logo (isteğe bağlı)" Style="{StaticResource FieldLabel}"/>
+                                    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="120" Background="{StaticResource SubtleBrush}">
+                                        <Grid>
+                                            <Image Source="{Binding Logo}" Stretch="Uniform" Margin="8"/>
+                                            <TextBlock Text="Logo yok" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Visibility="{Binding Logo, Converter={StaticResource NotEmptyVis}, ConverterParameter=invert}"/>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="Logo seç…" Command="{Binding PickLogoCommand}" Margin="0,0,8,0"/>
+                                        <Button Content="Kaldır" Style="{StaticResource GhostButton}" Command="{Binding RemoveLogoCommand}"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,6,0,0" Text="Dolu bilgiler yeni belgelerin başlığında kullanılır; boş alanlar belgeye eklenmez."/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Yedekleme -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Yedekleme ve geri yükleme" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="{Binding LastBackup}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
+                                       Text="Yedek; kayıtları, cihaz fotoğraflarını, kabul/teslim belgelerini ve ayarları ayrı bir parolayla AES-256 şifreli tek dosyada toplar. Zamanlanmış yedek yoktur; yedeği siz başlatırsınız. Yedeği harici diskte ve bilgisayardan ayrı saklayın."/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Yedek al…" Style="{StaticResource PrimaryButton}" Command="{Binding BackupCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Yedekten geri yükle…" Command="{Binding RestoreCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Excel -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Excel" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
+                                       Text="Eski kayıtlarınızı (müşteri, servis, stok açılışı, mali hareketler) .xlsx dosyasından aktarabilirsiniz. Önizlemede satır düzeyinde hatalar gösterilir; yalnızca onayladığınız satırlar tek işlemde yazılır. Aynı dosya tekrar verilirse kayıtlar ikinci kez oluşmaz."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button Content="Excel'den içe aktar…" Style="{StaticResource PrimaryButton}" Command="{Binding ImportCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Boş şablonu kaydet…" Command="{Binding TemplateCommand}"/>
+                            </StackPanel>
+                            <TextBlock Text="İçe aktarma geçmişi" Style="{StaticResource FieldLabel}" Visibility="{Binding Imports, Converter={StaticResource NotEmptyVis}}"/>
+                            <ItemsControl ItemsSource="{Binding Imports}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="{Binding StartedUtc, Converter={StaticResource Date}, ConverterParameter=time, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SourceName, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" ("/><Run Text="{Binding FileName, Mode=OneWay}"/><Run Text=") · "/><Run Text="{Binding Summary, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/></TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Güvenlik -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Güvenlik" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
+                                       Text="Tek yerel yönetici hesabı vardır. Windows kilitlendiğinde veya 15 dakika işlem yapılmadığında uygulama yeniden parola ister."/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Parola değiştir…" Command="{Binding ChangePasswordCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Şimdi kilitle" Command="{Binding LockCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hakkında -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Hakkında" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock><Run Text="Teknik Servis Yönetimi · "/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,8"><Run Text="Veri klasörü: "/><Run Text="{Binding DataFolder, Mode=OneWay}"/></TextBlock>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="Uygulama tamamen çevrimdışı çalışır; müşteri veya işletme verisini dış sisteme göndermez."/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Veri klasörünü aç" Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Lisans bildirimleri" Command="{Binding OpenLicensesCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BusyOverlay}" Focusable="False"/>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ImportViewModel}">
+        <Grid ui:Ui.FocusOnError="True">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,16,20,20">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageBanners}" Focusable="False"/>
+                    <!-- 1. Dosya -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="1. Dosya ve kaynak adı" Style="{StaticResource SectionTitle}"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="Boş şablonu kaydet" Command="{Binding TemplateCommand}" Margin="8,0,0,0"/>
+                                <Button DockPanel.Dock="Left" Content="Dosya seç (.xlsx)…" Style="{StaticResource PrimaryButton}" Command="{Binding PickFileCommand}" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding FilePath, TargetNullValue=Dosya seçilmedi}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Muted}"/>
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+                                <ui:FormField Label="Kaynak adı" IsRequired="True" Error="{Binding Errors[SourceName]}" Hint="Tekrar aktarımda aynı kaydın iki kez yazılmaması bu ad ve satırdaki dış kodla denetlenir.">
+                                    <TextBox Text="{Binding SourceName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" ui:Ui.Key="SourceName"/>
+                                </ui:FormField>
+                                <ui:FormField Grid.Column="2" Label="Açılış stoğu referans tarihi" Error="{Binding Errors[OpeningDate]}">
+                                    <DatePicker SelectedDate="{Binding OpeningDate}" ui:Ui.Key="OpeningDate"/>
+                                </ui:FormField>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. Eşleme -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding IsMapping, Converter={StaticResource BoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="2. Sayfa ve başlık eşleme" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="Her sayfanın türünü ve sütunlarını şablon alanlarıyla eşleyin. Yalnızca birebir aynı başlıklar otomatik önerilir; emin olmadığınız alanı boş bırakın. * işaretli alanlar zorunludur."/>
+                            <ItemsControl ItemsSource="{Binding Sheets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <DockPanel Margin="0,0,0,8">
+                                                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="200"/>
+                                                    <TextBlock Text="{Binding Info}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                                <ItemsControl ItemsSource="{Binding Fields}">
+                                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Width="250" Margin="0,0,12,8">
+                                                                <TextBlock Text="{Binding Label}" Style="{StaticResource FieldLabel}"/>
+                                                                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" ToolTip="{Binding Field.TypeHint}"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="Önizle" Style="{StaticResource PrimaryButton}" Command="{Binding PreviewCommand}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. Önizleme -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding IsPreview, Converter={StaticResource BoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="3. Önizleme ve onay" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="{Binding Counts}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Content="Tüm yeni satırları seç" Command="{Binding SelectAllNewCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Seçimi kaldır" Command="{Binding SelectNoneCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Eşlemeye dön" Command="{Binding BackToMappingCommand}"/>
+                            </StackPanel>
+                            <DataGrid ItemsSource="{Binding Rows}" MinHeight="200" MaxHeight="440" IsReadOnly="False">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Seç" Width="44">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanSelect}" HorizontalAlignment="Center"
+                                                          Command="{Binding DataContext.RefreshCountsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Sayfa" Binding="{Binding SheetLabel}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Satır" Binding="{Binding RowNumber}" Width="50" IsReadOnly="True" ElementStyle="{StaticResource RightCell}"/>
+                                    <DataGridTextColumn Header="Dış kod" Binding="{Binding ExternalCode}" Width="100" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Durum" Binding="{Binding StatusText}" Width="100" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Özet" Binding="{Binding Summary}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CellText}"/>
+                                    <DataGridTextColumn Header="Nedenler (alan: hata)" Binding="{Binding MessagesText}" Width="2*" IsReadOnly="True">
+                                        <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#991B1B"/><Setter Property="VerticalAlignment" Value="Center"/></Style></DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Button Content="Seçili satırları içe aktar" Style="{StaticResource PrimaryButton}" Command="{Binding CommitCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 4. Sonuç -->
+                    <Border Style="{StaticResource SuccessBanner}" Visibility="{Binding IsDone, Converter={StaticResource BoolVis}}">
+                        <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Foreground="#166534"/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BusyOverlay}" Focusable="False"/>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

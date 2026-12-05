@@ -1,0 +1,25 @@
+<Window x:Class="TeknikServis.Desktop.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure"
+        Title="Teknik Servis Yönetimi – Giriş" Width="760" Height="440" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13" Background="White"
+        Icon="/Assets/app.ico" ui:Ui.FocusOnError="True">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ContentControl ContentTemplate="{StaticResource BrandPanel}" Focusable="False"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="44,0">
+            <TextBlock Text="{Binding BusinessName}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Devam etmek için yönetici parolanızı girin." Style="{StaticResource Muted}" Margin="0,4,0,20"/>
+            <ui:FormField Label="Parola" Error="{Binding Errors[Password]}">
+                <PasswordBox ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Password" ui:Ui.InitialFocus="True"/>
+            </ui:FormField>
+            <Button Style="{StaticResource PrimaryButton}" Content="Giriş yap" Command="{Binding LoginCommand}" IsDefault="True" HorizontalAlignment="Stretch" MinHeight="36"/>
+            <Button Style="{StaticResource GhostButton}" Content="Parolamı unuttum (kurtarma kodu)" Command="{Binding ForgotCommand}" HorizontalAlignment="Left" Margin="-8,10,0,0"/>
+            <TextBlock Text="{Binding BusyText}" Style="{StaticResource Muted}" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+        </StackPanel>
+    </Grid>
+</Window>

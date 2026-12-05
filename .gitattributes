@@ -1,0 +1,21 @@
+# Metin dosyaları depoda LF, Windows çalışma kopyasında CRLF
+* text=auto
+
+*.cs      text diff=csharp
+*.xaml    text
+*.csproj  text
+*.props   text
+*.json    text
+*.md      text
+*.sln     text eol=crlf
+*.ps1     text eol=crlf
+*.iss     text eol=crlf
+
+# İkili dosyalar
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.xlsx    binary
+*.pdf     binary
+*.exe     binary
+*.zip     binary

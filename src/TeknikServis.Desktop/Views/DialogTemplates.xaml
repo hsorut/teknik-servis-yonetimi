@@ -1,0 +1,757 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TeknikServis.Desktop.ViewModels"
+                    xmlns:ui="clr-namespace:TeknikServis.Desktop.Infrastructure">
+
+    <!-- Ortak: ödeme yöntemi + açıklama -->
+    <DataTemplate x:Key="MethodFields">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <ui:FormField Label="Ödeme yöntemi" IsRequired="True" Error="{Binding Errors[Method]}">
+                <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" ui:Ui.Key="Method"/>
+            </ui:FormField>
+            <ui:FormField Grid.Column="2" Label="Yöntem açıklaması" IsRequired="True" Error="{Binding Errors[MethodNote]}" Visibility="{Binding IsOther, Converter={StaticResource BoolVis}}">
+                <TextBox Text="{Binding MethodNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" ui:Ui.Key="MethodNote"/>
+            </ui:FormField>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="StockPickerTemplate">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Content="Ara" Command="{Binding SearchCommand}" Margin="6,0,0,0"/>
+                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ui:Ui.EnterCommand="{Binding SearchCommand}" ToolTip="Stok kodu veya ürün adı"/>
+            </DockPanel>
+            <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Height="200" ui:Ui.Key="StockItem">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Stok kodu" Binding="{Binding Sku}" Width="110" ElementStyle="{StaticResource CellText}"/>
+                    <DataGridTextColumn Header="Ürün" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                    <DataGridTextColumn Header="Elde" Binding="{Binding OnHand}" Width="56" ElementStyle="{StaticResource RightCell}"/>
+                    <DataGridTextColumn Header="Satış fiyatı" Binding="{Binding DefaultSalePriceKurus, Converter={StaticResource Money}, ConverterParameter=—}" Width="100" ElementStyle="{StaticResource RightCell}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ReasonDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" Margin="0,0,0,10" Visibility="{Binding Description, Converter={StaticResource NotEmptyVis}}"/>
+            <ui:FormField Label="{Binding Label}" IsRequired="{Binding Required}" Error="{Binding Errors[Reason]}" Margin="0">
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="Reason"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:QuoteDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12"><TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="#1E3A8A"/></Border>
+            <ui:FormField Label="İş açıklaması (müşteriye bildirilen)" IsRequired="True" Error="{Binding Errors[QuoteDescription]}">
+                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="QuoteDescription"/>
+            </ui:FormField>
+            <ui:FormField Label="Bildirilen fiyat (₺)" IsRequired="True" Error="{Binding Errors[QuotePrice]}" Hint="Örnek: 1.250,50">
+                <TextBox Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="QuotePrice" Width="180" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Not" Error="{Binding Errors[QuoteNote]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:QuoteDecisionDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,12">
+                <TextBlock TextWrapping="Wrap"><Run Text="{Binding Quote.Description, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Quote.PriceKurus, Converter={StaticResource Money}, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+            </Border>
+            <ui:FormField Label="Müşteri yanıtı" IsRequired="True" Error="{Binding Errors[DecisionKind]}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Onayladı" IsChecked="{Binding Approved}" GroupName="dec"/>
+                    <RadioButton Content="Reddetti" IsChecked="{Binding Rejected}" GroupName="dec"/>
+                </StackPanel>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Karar tarihi" IsRequired="True" Error="{Binding Errors[DecisionDate]}">
+                    <DatePicker SelectedDate="{Binding DecisionDate}" ui:Ui.Key="DecisionDate"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="İletişim kanalı" IsRequired="True" Error="{Binding Errors[Channel]}">
+                    <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" ui:Ui.Key="Channel"/>
+                </ui:FormField>
+            </Grid>
+            <ui:FormField Label="Not (isteğe bağlı)" Error="{Binding Errors[DecisionNote]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ExternalSendDialogViewModel}">
+        <StackPanel>
+            <ui:FormField Label="Dış servis firması" IsRequired="True" Error="{Binding Errors[ExternalCompany]}">
+                <TextBox Text="{Binding Company, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" ui:Ui.Key="ExternalCompany"/>
+            </ui:FormField>
+            <ui:FormField Label="Amaç" IsRequired="True" Error="{Binding Errors[ExternalPurpose]}"
+                          Hint="Tanılama sevki, müşterinin onaylamadığı bir onarımı başlatma yetkisi vermez.">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Tanılama" IsChecked="{Binding Diagnosis}" GroupName="purp"/>
+                    <RadioButton Content="Onarım" IsChecked="{Binding Repair}" GroupName="purp" IsEnabled="{Binding RepairAllowed}"/>
+                </StackPanel>
+            </ui:FormField>
+            <ui:FormField Label="Gönderim tarihi" IsRequired="True" Error="{Binding Errors[ExternalSentDate]}">
+                <DatePicker SelectedDate="{Binding SentDate}" ui:Ui.Key="ExternalSentDate" Width="160" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Not" Error="{Binding Errors[ExternalNote]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ExternalReturnDialogViewModel}">
+        <StackPanel>
+            <ui:FormField Label="Dönüş tarihi" IsRequired="True" Error="{Binding Errors[ExternalReturnDate]}">
+                <DatePicker SelectedDate="{Binding ReturnDate}" ui:Ui.Key="ExternalReturnDate" Width="160" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Dış servis işlem notu" IsRequired="True" Error="{Binding Errors[ExternalReturnNote]}">
+                <TextBox Text="{Binding ReturnNote, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="ExternalReturnNote"/>
+            </ui:FormField>
+            <ui:FormField Label="Sonraki durum" Margin="0" Hint="Teslime hazırlamak için &quot;Teslime hazırla&quot; işlemini kullanın.">
+                <StackPanel>
+                    <RadioButton Content="İncelemeye al (tanılama dönüşü)" IsChecked="{Binding ToInspection}" GroupName="next"/>
+                    <RadioButton Content="Onarıma devam" IsChecked="{Binding ToRepair}" GroupName="next" IsEnabled="{Binding CanRepair}"/>
+                    <RadioButton Content="Parça bekliyor" IsChecked="{Binding ToParts}" GroupName="next" IsEnabled="{Binding CanRepair}"/>
+                </StackPanel>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CompleteDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12" Visibility="{Binding ApprovalInfo, Converter={StaticResource NotEmptyVis}}">
+                <TextBlock Text="{Binding ApprovalInfo}" TextWrapping="Wrap" Foreground="#1E3A8A"/>
+            </Border>
+            <ui:FormField Label="Sonuç" IsRequired="True" Error="{Binding Errors[Outcome]}">
+                <WrapPanel ui:Ui.Key="Outcome">
+                    <RadioButton Content="Tamir edildi" IsChecked="{Binding Repaired}" GroupName="out" IsEnabled="{Binding CanChooseRepaired}"/>
+                    <RadioButton Content="Tamirsiz iade" IsChecked="{Binding Unrepaired}" GroupName="out"/>
+                    <RadioButton Content="Garanti kapsamında işlem" IsChecked="{Binding Warranty}" GroupName="out" IsEnabled="{Binding CanChooseRepaired}"/>
+                </WrapPanel>
+            </ui:FormField>
+            <ui:FormField Label="Yapılan işlem / teknik özet (teslim belgesine yazılır)" IsRequired="True" Error="{Binding Errors[TechnicalSummary]}">
+                <TextBox Text="{Binding TechnicalSummary, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="TechnicalSummary"/>
+            </ui:FormField>
+            <ui:FormField Label="Tamirsiz iade gerekçesi" IsRequired="True" Error="{Binding Errors[UnrepairedReason]}" Visibility="{Binding Unrepaired, Converter={StaticResource BoolVis}}">
+                <TextBox Text="{Binding UnrepairedReason, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MinHeight="48" MaxLength="2000" ui:Ui.Key="UnrepairedReason"/>
+            </ui:FormField>
+            <ui:FormField Label="Kesin ücret (₺)" IsRequired="True" Error="{Binding Errors[FinalPrice]}" Hint="Ücretsiz işlemde açıkça 0 girin. Tamirsiz iadede varsa inceleme bedelini yazın. Teklif bedeli otomatik kesin ücret sayılmaz.">
+                <TextBox Text="{Binding FinalPrice, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="FinalPrice" Width="180" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Onaylı tutardan düşük kesin ücret gerekçesi" IsRequired="True" Error="{Binding Errors[PriceReductionReason]}" Visibility="{Binding ShowReduction, Converter={StaticResource BoolVis}}">
+                <TextBox Text="{Binding PriceReductionReason, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="PriceReductionReason"/>
+            </ui:FormField>
+            <StackPanel Visibility="{Binding IsExternal, Converter={StaticResource BoolVis}}">
+                <TextBlock Text="Cihaz dış serviste: dönüş bilgisi" Style="{StaticResource SectionTitle}"/>
+                <ui:FormField Label="Dönüş tarihi" IsRequired="True" Error="{Binding Errors[ExternalReturnDate]}">
+                    <DatePicker SelectedDate="{Binding ExternalReturnDate}" ui:Ui.Key="ExternalReturnDate" Width="160" HorizontalAlignment="Left"/>
+                </ui:FormField>
+                <ui:FormField Label="Dış servis işlem notu" IsRequired="True" Error="{Binding Errors[ExternalReturnNote]}">
+                    <TextBox Text="{Binding ExternalReturnNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="ExternalReturnNote"/>
+                </ui:FormField>
+            </StackPanel>
+            <TextBlock Text="{Binding PaymentInfo}" Style="{StaticResource Muted}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ReturnedAccessories">
+        <StackPanel Visibility="{Binding HasAccessories, Converter={StaticResource BoolVis}}">
+            <TextBlock Text="İade edilen aksesuarlar" Style="{StaticResource FieldLabel}"/>
+            <TextBlock Text="{Binding Errors[ReturnedAccessories]}" Foreground="{StaticResource DangerBrush}" Visibility="{Binding Errors[ReturnedAccessories], Converter={StaticResource NotEmptyVis}}"/>
+            <ItemsControl ItemsSource="{Binding AccessoryRows}" Margin="0,0,0,10">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBox DockPanel.Dock="Right" Text="{Binding Returned, UpdateSourceTrigger=PropertyChanged}" Width="56" HorizontalContentAlignment="Right"/>
+                            <TextBlock VerticalAlignment="Center"><Run Text="{Binding Accessory.Name, Mode=OneWay}"/><Run Text=" (kabul: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding Accessory.Quantity, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/><Run Text=")  geri verilen:" Foreground="{StaticResource MutedTextBrush}"/></TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ExitBalance">
+        <Border Margin="0,0,0,12">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource WarningBanner}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSettled}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
+                            <Setter Property="BorderBrush" Value="#BBF7D0"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding BalanceText}" TextWrapping="Wrap"/>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DeliverDialogViewModel}">
+        <StackPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ExitBalance}" Focusable="False"/>
+            <TextBlock Text="{Binding Errors[Payment]}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Visibility="{Binding Errors[Payment], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,8"/>
+            <ui:FormField Label="Teslim alan adı soyadı" IsRequired="True" Error="{Binding Errors[ReceiverName]}">
+                <TextBox Text="{Binding ReceiverName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" ui:Ui.Key="ReceiverName"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Teslim tarihi" IsRequired="True" Error="{Binding Errors[DeliveredAt]}">
+                    <DatePicker SelectedDate="{Binding DeliveryDate}" ui:Ui.Key="DeliveredAt"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Saat (SS:dd)" IsRequired="True">
+                    <TextBox Text="{Binding DeliveryTime, UpdateSourceTrigger=PropertyChanged}" MaxLength="5"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ReturnedAccessories}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ShipDialogViewModel}">
+        <StackPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ExitBalance}" Focusable="False"/>
+            <TextBlock Text="{Binding Errors[Payment]}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Visibility="{Binding Errors[Payment], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,8"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Kargo firması" IsRequired="True" Error="{Binding Errors[Carrier]}">
+                    <ComboBox IsEditable="True" ItemsSource="{Binding Carriers}" Text="{Binding Carrier, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Carrier"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Takip no" IsRequired="True" Error="{Binding Errors[TrackingNumber]}">
+                    <TextBox Text="{Binding TrackingNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" ui:Ui.Key="TrackingNumber"/>
+                </ui:FormField>
+            </Grid>
+            <ui:FormField Label="Çıkış tarihi" IsRequired="True" Error="{Binding Errors[ShippedDate]}">
+                <DatePicker SelectedDate="{Binding ShippedDate}" ui:Ui.Key="ShippedDate" Width="160" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Alıcı adresi" IsRequired="True" Error="{Binding Errors[RecipientAddress]}">
+                <TextBox Text="{Binding RecipientAddress, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MinHeight="52" MaxLength="500" ui:Ui.Key="RecipientAddress"/>
+            </ui:FormField>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ReturnedAccessories}" Focusable="False"/>
+            <TextBlock Style="{StaticResource Muted}" Text="Alıcıya teslim teyidi sonradan &quot;Alıcı teslim teyidi&quot; ile ayrıca işlenir."/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DateDialogViewModel}">
+        <ui:FormField Label="{Binding Label}" IsRequired="True" Error="{Binding Errors[Date]}" Margin="0">
+            <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date" Width="180" HorizontalAlignment="Left"/>
+        </ui:FormField>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PaymentDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12"><TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="#1E3A8A"/></Border>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Tutar (₺)" IsRequired="True" Error="{Binding Errors[Amount]}">
+                    <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Amount"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Ödeme tarihi" IsRequired="True" Error="{Binding Errors[Date]}" Hint="Ödeme geçmişte yapıldıysa gerçek tarihi seçin.">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+            <ui:FormField Label="Açıklama" Error="{Binding Errors[Note]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RefundDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12"><TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="#1E3A8A"/></Border>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="İade tutarı (₺)" IsRequired="True" Error="{Binding Errors[Amount]}">
+                    <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Amount"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="İade tarihi" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+            <ui:FormField Label="Gerekçe / açıklama" Error="{Binding Errors[Note]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CorrectionDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,12"><TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="#92400E"/></Border>
+            <ui:FormField Label="Düzeltme gerekçesi" IsRequired="True" Error="{Binding Errors[Reason]}">
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="Reason"/>
+            </ui:FormField>
+            <ui:FormField Label="Etkili tarih" IsRequired="True" Error="{Binding Errors[EffectiveDate]}" Hint="Ters kaydın raporda yer alacağı gün." Margin="0">
+                <DatePicker SelectedDate="{Binding EffectiveDate}" ui:Ui.Key="EffectiveDate" Width="160" HorizontalAlignment="Left"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ConsumePartDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <TextBlock Text="{Binding Errors[StockItem]}" Foreground="{StaticResource DangerBrush}" Visibility="{Binding Errors[StockItem], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,6"/>
+            <ContentControl Content="{Binding Picker}" ContentTemplate="{StaticResource StockPickerTemplate}" Focusable="False" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Adet" IsRequired="True" Error="{Binding Errors[PartQuantity]}">
+                    <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="PartQuantity"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Kullanım tarihi" IsRequired="True" Error="{Binding Errors[PartDate]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="PartDate"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PartNeedDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <ContentControl Content="{Binding Picker}" ContentTemplate="{StaticResource StockPickerTemplate}" Focusable="False" Margin="0,0,0,10"/>
+            <ui:FormField Label="Açıklama (stok kartı seçilmediyse zorunlu)" Error="{Binding Errors[NeedDescription]}">
+                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" ui:Ui.Key="NeedDescription"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Adet" IsRequired="True" Error="{Binding Errors[NeedQuantity]}">
+                    <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="NeedQuantity"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Not" Error="{Binding Errors[NeedNote]}">
+                    <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ReturnPartDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Geri alınacak adet" IsRequired="True" Error="{Binding Errors[Quantity]}">
+                    <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Quantity"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Tarih" IsRequired="True" Error="{Binding Errors[ReturnDate]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="ReturnDate"/>
+                </ui:FormField>
+            </Grid>
+            <ui:FormField Label="Not" Error="{Binding Errors[Reason]}" Margin="0">
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:IntakeCorrectionDialogViewModel}">
+        <StackPanel>
+            <ui:FormField Label="Şikâyet" IsRequired="True" Error="{Binding Errors[Complaint]}">
+                <TextBox Text="{Binding Complaint, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MaxLength="2000" ui:Ui.Key="Complaint"/>
+            </ui:FormField>
+            <ui:FormField Label="Fiziksel durum" Error="{Binding Errors[DamageState]}">
+                <WrapPanel>
+                    <RadioButton Content="Belirtilmedi" GroupName="cdmg" IsChecked="{Binding DamageState, Converter={StaticResource EnumEq}, ConverterParameter=Unspecified}"/>
+                    <RadioButton Content="Hasar gözlenmedi" GroupName="cdmg" IsChecked="{Binding DamageState, Converter={StaticResource EnumEq}, ConverterParameter=None}"/>
+                    <RadioButton Content="Hasar var" GroupName="cdmg" IsChecked="{Binding DamageState, Converter={StaticResource EnumEq}, ConverterParameter=Present}"/>
+                </WrapPanel>
+            </ui:FormField>
+            <ui:FormField Label="Hasar açıklaması" Error="{Binding Errors[DamageNote]}" Visibility="{Binding DamageState, Converter={StaticResource EnumVis}, ConverterParameter=Present}">
+                <TextBox Text="{Binding DamageNote, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="DamageNote"/>
+            </ui:FormField>
+            <ui:FormField Label="Aksesuarlar" Error="{Binding Errors[Accessories]}">
+                <StackPanel>
+                    <WrapPanel Margin="0,0,0,6">
+                        <RadioButton Content="Belirtilmedi" GroupName="cacc" IsChecked="{Binding AccessoryState, Converter={StaticResource EnumEq}, ConverterParameter=Unspecified}"/>
+                        <RadioButton Content="Aksesuar yok" GroupName="cacc" IsChecked="{Binding AccessoryState, Converter={StaticResource EnumEq}, ConverterParameter=None}"/>
+                        <RadioButton Content="Aksesuar var" GroupName="cacc" IsChecked="{Binding AccessoryState, Converter={StaticResource EnumEq}, ConverterParameter=Present}"/>
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Accessories}" Visibility="{Binding AccessoryState, Converter={StaticResource EnumVis}, ConverterParameter=Present}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/><ColumnDefinition/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"/>
+                                    <TextBox Grid.Column="1" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" Margin="6,0,0,0"/>
+                                    <TextBox Grid.Column="2" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Margin="6,0,0,0" MaxLength="2000"/>
+                                    <Button Grid.Column="3" Content="&#xE74D;" FontFamily="{StaticResource IconFont}" Style="{StaticResource GhostButton}" Margin="4,0,0,0"
+                                            Command="{Binding DataContext.RemoveAccessoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="+ Aksesuar ekle" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding AddAccessoryCommand}" Margin="-8,0,0,0"/>
+                </StackPanel>
+            </ui:FormField>
+            <ui:FormField Label="Düzeltme gerekçesi" IsRequired="True" Error="{Binding Errors[CorrectionReason]}" Margin="0">
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="CorrectionReason"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DeviceEditDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <ui:FormField Label="Cihaz türü" IsRequired="True" Error="{Binding Errors[DeviceType]}">
+                <WrapPanel>
+                    <RadioButton Content="DJI drone" GroupName="edt" IsChecked="{Binding DeviceType, Converter={StaticResource EnumEq}, ConverterParameter=DjiDrone}"/>
+                    <RadioButton Content="Robot süpürge" GroupName="edt" IsChecked="{Binding DeviceType, Converter={StaticResource EnumEq}, ConverterParameter=RobotVacuum}"/>
+                    <RadioButton Content="Diğer" GroupName="edt" IsChecked="{Binding DeviceType, Converter={StaticResource EnumEq}, ConverterParameter=Other}"/>
+                </WrapPanel>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Marka" IsRequired="True" Error="{Binding Errors[Brand]}">
+                    <ComboBox IsEditable="True" ItemsSource="{Binding Brands}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Brand"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Model" IsRequired="True" Error="{Binding Errors[Model]}">
+                    <Grid>
+                        <Grid Visibility="{Binding IsDjiDrone, Converter={StaticResource BoolVis}}">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <TextBox Grid.Row="1" Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,6,0,0"
+                                     ui:Ui.Key="Model" ui:Ui.Placeholder="Yeni model adı"
+                                     Visibility="{Binding ModelPicker.IsCustom, Converter={StaticResource BoolVis}}"/>
+                            <ComboBox Style="{StaticResource ModelPickerCombo}" ItemsSource="{Binding ModelPicker.View}" SelectedItem="{Binding ModelPicker.Selected}"
+                                      ui:Ui.Key="Model" ui:Ui.Placeholder="Model seçin" AutomationProperties.Name="Model">
+                                <ComboBox.GroupStyle><StaticResource ResourceKey="ModelGroupStyle"/></ComboBox.GroupStyle>
+                            </ComboBox>
+                        </Grid>
+                        <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" ui:Ui.Key="Model"
+                                 Visibility="{Binding IsDjiDrone, Converter={StaticResource BoolVis}, ConverterParameter=invert}"/>
+                    </Grid>
+                </ui:FormField>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Seri no" Error="{Binding Errors[SerialNumber]}">
+                    <TextBox Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" ui:Ui.Key="SerialNumber"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="IMEI" Error="{Binding Errors[Imei]}">
+                    <TextBox Text="{Binding Imei, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" ui:Ui.Key="Imei"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CashEntryDialogViewModel}">
+        <StackPanel>
+            <ui:FormField Label="Hareket" Visibility="{Binding CanChooseFlow, Converter={StaticResource BoolVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Gelir" IsChecked="{Binding IsIncome}" GroupName="flow"/>
+                    <RadioButton Content="Gider" IsChecked="{Binding IsExpense}" GroupName="flow"/>
+                </StackPanel>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Tutar (₺)" IsRequired="True" Error="{Binding Errors[Amount]}">
+                    <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Amount"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="İşlem tarihi" IsRequired="True" Error="{Binding Errors[Date]}" Hint="Paranın gerçek hareket günü.">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+            <ui:FormField Label="Kategori" IsRequired="True" Error="{Binding Errors[Category]}">
+                <ComboBox IsEditable="True" ItemsSource="{Binding Categories}" Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Category"/>
+            </ui:FormField>
+            <ui:FormField Label="Açıklama" IsRequired="True" Error="{Binding Errors[Description]}" Margin="0">
+                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="Description"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CustomerEditDialogViewModel}">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <RadioButton Content="Kişi" IsChecked="{Binding IsPerson}" GroupName="ek"/>
+                <RadioButton Content="Kurum" IsChecked="{Binding IsOrganization}" GroupName="ek"/>
+            </StackPanel>
+            <ui:FormField Label="Ad soyad / kurum adı" IsRequired="True" Error="{Binding Errors[Name]}">
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" ui:Ui.Key="Name"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Telefon" IsRequired="{Binding PhoneRequired}" Error="{Binding Errors[Phone]}">
+                    <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" ui:Ui.Key="Phone"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="E-posta" Error="{Binding Errors[Email]}">
+                    <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" MaxLength="254" ui:Ui.Key="Email"/>
+                </ui:FormField>
+            </Grid>
+            <ui:FormField Label="Adres (kargo gerektiğinde)" Error="{Binding Errors[Address]}">
+                <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MultiLine}" MinHeight="48" MaxLength="500" ui:Ui.Key="Address"/>
+            </ui:FormField>
+            <ui:FormField Label="Not" Error="{Binding Errors[Note]}" Margin="0">
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:StockItemDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Stok kodu" IsRequired="True" Error="{Binding Errors[Sku]}">
+                    <TextBox Text="{Binding Sku, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" ui:Ui.Key="Sku"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Ürün adı" IsRequired="True" Error="{Binding Errors[Name]}">
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" ui:Ui.Key="Name"/>
+                </ui:FormField>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Kategori" IsRequired="True" Error="{Binding Errors[Category]}">
+                    <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" ui:Ui.Key="Category"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Marka" Error="{Binding Errors[Brand]}">
+                    <TextBox Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" MaxLength="80"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="4" Label="Model" Error="{Binding Errors[Model]}">
+                    <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" MaxLength="80"/>
+                </ui:FormField>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Varsayılan satış fiyatı (₺)" Error="{Binding Errors[DefaultSalePrice]}">
+                    <TextBox Text="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="DefaultSalePrice"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Düşük stok uyarı eşiği" Error="{Binding Errors[LowStockThreshold]}" Hint="0 = uyarı yok">
+                    <TextBox Text="{Binding Threshold, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="LowStockThreshold"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PurchaseDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Adet" IsRequired="True" Error="{Binding Errors[Quantity]}">
+                    <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Quantity"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Birim edinim maliyeti (₺)" IsRequired="True" Error="{Binding Errors[UnitCost]}">
+                    <TextBox Text="{Binding UnitCost, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="UnitCost"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="4" Label="Alım tarihi" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Tedarikçi" Error="{Binding Errors[Supplier]}">
+                    <TextBox Text="{Binding Supplier, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Not" Error="{Binding Errors[Note]}">
+                    <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000"/>
+                </ui:FormField>
+            </Grid>
+            <CheckBox Content="Ödeme yapıldı (alıma bağlı kasa gideri oluşturulsun)" IsChecked="{Binding HasPayment}" Margin="0,0,0,10"/>
+            <StackPanel Visibility="{Binding HasPayment, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <ui:FormField Label="Ödenen tutar (₺)" IsRequired="True" Error="{Binding Errors[PaymentAmount]}">
+                        <TextBox Text="{Binding PaidAmount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="PaymentAmount"/>
+                    </ui:FormField>
+                    <ui:FormField Grid.Column="2" Label="Ödeme tarihi" IsRequired="True" Error="{Binding Errors[PaymentDate]}">
+                        <DatePicker SelectedDate="{Binding PaymentDate}" ui:Ui.Key="PaymentDate"/>
+                    </ui:FormField>
+                </Grid>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PurchasePaymentDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Tutar (₺)" IsRequired="True" Error="{Binding Errors[Amount]}">
+                    <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Amount"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Ödeme tarihi" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CountDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Sayılan adet" IsRequired="True" Error="{Binding Errors[NewQuantity]}">
+                    <TextBox Text="{Binding NewQuantity, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="NewQuantity"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Sayım tarihi" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ui:FormField Label="Artan adetler için birim maliyet (₺)" IsRequired="True" Error="{Binding Errors[UnitCost]}" Visibility="{Binding IsIncrease, Converter={StaticResource BoolVis}}">
+                <TextBox Text="{Binding UnitCost, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="UnitCost" Width="180" HorizontalAlignment="Left"/>
+            </ui:FormField>
+            <ui:FormField Label="Sebep" IsRequired="True" Error="{Binding Errors[Reason]}" Margin="0">
+                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="Reason"/>
+            </ui:FormField>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:StockPickDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Errors[StockItem]}" Foreground="{StaticResource DangerBrush}" Visibility="{Binding Errors[StockItem], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,6"/>
+            <ContentControl Content="{Binding Picker}" ContentTemplate="{StaticResource StockPickerTemplate}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:CashAmountDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Tutar (₺)" IsRequired="True" Error="{Binding Errors[Amount]}">
+                    <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="Amount"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Tarih" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource MethodFields}" Focusable="False"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SaleReturnDialogViewModel}">
+        <StackPanel>
+            <TextBlock Text="İade edilecek satırlar ve adetler" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding Errors[Lines]}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Visibility="{Binding Errors[Lines], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="70"/><ColumnDefinition Width="150"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"><Run Text="{Binding Line.Description, Mode=OneWay}"/><Run Text="  (iade edilebilir: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding Line.ReturnableQuantity, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}"/><Run Text=")" Foreground="{StaticResource MutedTextBrush}"/></TextBlock>
+                            <TextBox Grid.Column="1" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Right" Margin="6,0,0,0"/>
+                            <CheckBox Grid.Column="2" Content="Satılabilir, stoğa dön" IsChecked="{Binding Restock}" IsEnabled="{Binding CanRestock}" Margin="10,0,0,0"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Amount, Converter={StaticResource Money}}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock HorizontalAlignment="Right" Margin="0,4,0,12"><Run Text="İade tutarı: " Foreground="{StaticResource MutedTextBrush}"/><Run Text="{Binding ReturnTotalText, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
+            <TextBlock Text="Geri ödeme (asıl tahsilatlara bağlanır)" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding Errors[Refunds]}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Visibility="{Binding Errors[Refunds], Converter={StaticResource NotEmptyVis}}" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{Binding Refunds}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="130"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Margin="6,0,0,0" ToolTip="Geri ödeme yöntemi"/>
+                            <TextBox Grid.Column="2" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" HorizontalContentAlignment="Right" Margin="6,0,0,0"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding RefundText}" Style="{StaticResource Muted}" Margin="0,4,0,12"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
+                <ui:FormField Label="İade gerekçesi" IsRequired="True" Error="{Binding Errors[Reason]}">
+                    <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" ui:Ui.Key="Reason"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="İade tarihi" IsRequired="True" Error="{Binding Errors[Date]}">
+                    <DatePicker SelectedDate="{Binding Date}" ui:Ui.Key="Date"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RecoveryResetViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,12" Text="Kurulumda veya son parola yenilemede gösterilen kurtarma kodunu girin. Kod tek kullanımlıktır; başarıda yeni kod gösterilir. Kayıtlarınız, fotoğraflar ve ayarlar etkilenmez."/>
+            <ui:FormField Label="Kurtarma kodu" IsRequired="True" Error="{Binding Errors[Code]}">
+                <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="15" MaxLength="80" ui:Ui.Key="Code"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Yeni parola" IsRequired="True" Error="{Binding Errors[Password]}" Hint="12–128 karakter.">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Password"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Yeni parola (tekrar)" IsRequired="True" Error="{Binding Errors[NewPassword]}">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Confirm, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="NewPassword"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ChangePasswordViewModel}">
+        <StackPanel>
+            <ui:FormField Label="Mevcut parola" IsRequired="True" Error="{Binding Errors[Current]}">
+                <PasswordBox ui:PasswordAssist.Password="{Binding Current, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Current"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Yeni parola" IsRequired="True" Error="{Binding Errors[Password]}" Hint="12–128 karakter.">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Password"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Yeni parola (tekrar)" IsRequired="True" Error="{Binding Errors[NewPassword]}">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Confirm, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="NewPassword"/>
+                </ui:FormField>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:BackupDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12"><TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="#1E3A8A"/></Border>
+            <ui:FormField Label="Hedef klasör (yerel disk veya takılı harici disk)" IsRequired="True" Error="{Binding Errors[TargetFolder]}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Klasör seç…" Command="{Binding PickFolderCommand}" Margin="6,0,0,0"/>
+                    <TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" ui:Ui.Key="TargetFolder"/>
+                </DockPanel>
+            </ui:FormField>
+            <ui:FormField Label="Dosya adı" IsRequired="True" Error="{Binding Errors[FileName]}">
+                <TextBox Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Key="FileName"/>
+            </ui:FormField>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:FormField Label="Yedek parolası" IsRequired="True" Error="{Binding Errors[Password]}" Hint="12–128 karakter; giriş parolasından ayrı olabilir.">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Password"/>
+                </ui:FormField>
+                <ui:FormField Grid.Column="2" Label="Yedek parolası (tekrar)" IsRequired="True">
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Confirm, Mode=TwoWay}" MaxLength="128"/>
+                </ui:FormField>
+            </Grid>
+            <TextBlock Text="{Binding Progress}" Style="{StaticResource Muted}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RestoreDialogViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,12">
+                <TextBlock TextWrapping="Wrap" Foreground="#92400E" Text="Geri yükleme, bu bilgisayardaki mevcut kayıtların, fotoğrafların ve belgelerin yerini yedekteki veriyle değiştirir. Başlamadan önce mevcut veri güvenli bir geri dönüş kopyasına alınır. Yönetici parolanız değişmez."/>
+            </Border>
+            <ui:FormField Label="Yedek dosyası" IsRequired="True" Error="{Binding Errors[File]}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Dosya seç…" Command="{Binding PickFileCommand}" Margin="6,0,0,0"/>
+                    <TextBox Text="{Binding File}" IsReadOnly="True" ui:Ui.Key="File"/>
+                </DockPanel>
+            </ui:FormField>
+            <ui:FormField Label="Yedek parolası" IsRequired="True" Error="{Binding Errors[Password]}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Yedeği doğrula" Command="{Binding InspectCommand}" Margin="6,0,0,0"/>
+                    <PasswordBox ui:PasswordAssist.Password="{Binding Password, Mode=TwoWay}" MaxLength="128" ui:Ui.Key="Password"/>
+                </DockPanel>
+            </ui:FormField>
+            <TextBlock Text="{Binding Progress}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+            <Border Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,10" Visibility="{Binding IsInspected, Converter={StaticResource BoolVis}}">
+                <TextBlock Text="{Binding Summary}" FontFamily="Consolas" TextWrapping="Wrap"/>
+            </Border>
+            <CheckBox Content="Mevcut verinin yedekteki veriyle değiştirileceğini anladım" IsChecked="{Binding Confirmed}" Visibility="{Binding IsInspected, Converter={StaticResource BoolVis}}" ui:Ui.Key="Confirmed"/>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>
