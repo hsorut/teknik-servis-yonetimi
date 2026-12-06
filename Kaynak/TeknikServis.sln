@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Core", "src\TeknikServis.Core\TeknikServis.Core.csproj", "{02641087-EC05-42E6-ACF4-B9731E46DE23}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Core", "TeknikServis.Core\TeknikServis.Core.csproj", "{02641087-EC05-42E6-ACF4-B9731E46DE23}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Infrastructure", "src\TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj", "{E13ABAD1-7EEA-4B1F-8810-9C3C95EFB286}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Infrastructure", "TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj", "{E13ABAD1-7EEA-4B1F-8810-9C3C95EFB286}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Tests", "tests\TeknikServis.Tests\TeknikServis.Tests.csproj", "{9B4C2C42-94DC-4E65-8655-59AD46520BD0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Tests", "TeknikServis.Tests\TeknikServis.Tests.csproj", "{9B4C2C42-94DC-4E65-8655-59AD46520BD0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Desktop", "src\TeknikServis.Desktop\TeknikServis.Desktop.csproj", "{50F2FA76-D450-419C-9BB9-02D2D8CE0B36}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.Desktop", "TeknikServis.Desktop\TeknikServis.Desktop.csproj", "{50F2FA76-D450-419C-9BB9-02D2D8CE0B36}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.DesignTime", "tools\TeknikServis.DesignTime\TeknikServis.DesignTime.csproj", "{D3225816-BDA9-4581-B4CC-3FE097EE4997}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeknikServis.DesignTime", "TeknikServis.DesignTime\TeknikServis.DesignTime.csproj", "{D3225816-BDA9-4581-B4CC-3FE097EE4997}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

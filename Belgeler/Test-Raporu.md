@@ -20,15 +20,15 @@ yürütülemeyen kısım ayrı yazılmıştır.
 ## Çalıştırma komutları
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1        # derleme + tüm testler + yayın + kurucu
-dotnet test tests\TeknikServis.Tests -c Release --filter "DisplayName~K07"   # tek senaryo
-dotnet test tests\TeknikServis.Tests -c Release --filter "Kategori=Performans" --logger "console;verbosity=detailed"
+powershell -ExecutionPolicy Bypass -File Kaynak\Paketleme\build.ps1        # derleme + tüm testler + yayın + kurucu
+dotnet test Kaynak\TeknikServis.Tests -c Release --filter "DisplayName~K07"   # tek senaryo
+dotnet test Kaynak\TeknikServis.Tests -c Release --filter "Kategori=Performans" --logger "console;verbosity=detailed"
 
 # Kurucu testi (K14/K24/K40) – pilot bilgisayarda da aynen çalıştırılabilir; veri geçici klasöre yönlendirilir
-powershell -ExecutionPolicy Bypass -File scripts\kurulum-testi.ps1 -Setup artifacts\TeknikServis-Setup-1.0.0-x64.exe [-UpgradeSetup <yeni sürüm kurucusu>]
+powershell -ExecutionPolicy Bypass -File Kaynak\Paketleme\kurulum-testi.ps1 -Setup Kurulum\TeknikServis-Kurulum.exe [-UpgradeSetup <yeni sürüm kurucusu>]
 ```
 
-Otomatik test sonuç dosyası: `artifacts/TestResults/test-sonuclari.trx`.
+Otomatik test sonuç dosyası: `Kaynak/artifacts/TestResults/test-sonuclari.trx`.
 
 ## Özet
 
@@ -51,6 +51,9 @@ Otomatik test sonuç dosyası: `artifacts/TestResults/test-sonuclari.trx`.
 - 05.12.2026 eklemesi: kurucu **hızlı kuruluma** çevrildi (tek "Kur" sayfası → "Bitir"; kısayollar kendiliğinden). Uygulama
   kodu değişmedi; tam derleme (81/81), kurucu testi (23/23) ve arayüzden hızlı kurulum denemesi (13/13) yeniden yapıldı
   (ayrıntı: "Kurucu testi" 4. tablo).
+- 06.12.2026: depo düzeni sadeleştirildi: kökte yalnızca `Kurulum/` (kurulum dosyası `TeknikServis-Kurulum.exe`),
+  `Belgeler/` ve `Kaynak/` (kod, testler, paketleme betikleri) var. Uygulama kodu değişmedi; yeni düzende Release tam derleme
+  (0 uyarı, 0 hata, 81/81 test), Debug derleme, kurucu testi (23/23) ve arayüzden hızlı kurulum denemesi (13/13) yeniden yapıldı.
 - Bu test turunda bulunan **kritik hata düzeltildi**: ilk kurulum, giriş, kilit açma, parola değiştirme ve kurtarma ekranlarında
   klavyeyle yazılan parola modele aktarılmıyordu (yalnızca kurulu uygulamanın arayüzden sürülmesiyle ortaya çıktı;
   servis katmanı testleri ve ekran görüntüsü testi bunu göremezdi). Düzeltmeden sonra tüm testler yeniden çalıştırıldı.
@@ -72,7 +75,7 @@ Otomatik test sonuç dosyası: `artifacts/TestResults/test-sonuclari.trx`.
 | K11 | Geçti | `StockSaleAcceptanceTests.K11` | Eşzamanlı iki tamamlama: bir satış, bir stok çıkışı, tek 1.000 ₺ tahsilat |
 | K12 | Geçti | `StockSaleAcceptanceTests.K12` | Orijinal satış korunur; geri ödeme bir kez; satılamaz ürün stoğa dönmez; tekrar komut ikinci iade üretmez |
 | K13 | Geçti | `FinanceAcceptanceTests.K13` | Kasım tahsilatı Kasım'da, Aralık kargo gideri Aralık'ta; teslim ikinci gelir üretmez |
-| K14 | Geçti (bu bilgisayarda) · Temiz ve ağı kapalı makine: Çalıştırılamadı | `scripts/kurulum-testi.ps1`, kurucu testi 1 | Yönetici izni istemeden kuruldu; ilk kurulum ekranı arayüzden dolduruldu, yönetici hesabı ve kurtarma kodu oluştu, ana ekran açıldı. Çalışma zamanı (coreclr, WPF, SQLite) yalnızca kurulum klasöründen yüklendi; süreç hiç TCP/UDP uç noktası açmadı. Bu bilgisayarda .NET SDK kurulu olduğu için "ayrı .NET yok" koşulu birebir sağlanmadı |
+| K14 | Geçti (bu bilgisayarda) · Temiz ve ağı kapalı makine: Çalıştırılamadı | `Kaynak/Paketleme/kurulum-testi.ps1`, kurucu testi 1 | Yönetici izni istemeden kuruldu; ilk kurulum ekranı arayüzden dolduruldu, yönetici hesabı ve kurtarma kodu oluştu, ana ekran açıldı. Çalışma zamanı (coreclr, WPF, SQLite) yalnızca kurulum klasöründen yüklendi; süreç hiç TCP/UDP uç noktası açmadı. Bu bilgisayarda .NET SDK kurulu olduğu için "ayrı .NET yok" koşulu birebir sağlanmadı |
 | K15 | Geçti | `FinanceAcceptanceTests.K15` | Ters kayıt + doğru ödeme; asıl kayıt görünür; nakit 0, kart 700; aynı tutar iki kez ters alınamaz |
 | K16 | Geçti | `ServiceAcceptanceTests.K16` | Borçla kargo çıkışı reddedilir; bakiye kapanınca takip no ile çıkış |
 | K17 | Çalıştırılamadı | — | Ağ bağlantısını kapatıp bilgisayarı yeniden başlatma bu geliştirme oturumunda yapılmadı (kullanıcının bilgisayarının ağı kesilmedi). Destekleyici kanıt: kaynakta ağ API'si yok; tüm iş akışları, Excel, PDF ve yedek testleri yalnızca yerel dosya ile çalışır. Pilotta ağ kapalıyken yapılmalı |
@@ -102,12 +105,12 @@ Otomatik test sonuç dosyası: `artifacts/TestResults/test-sonuclari.trx`.
 
 ## Kurucu testi
 
-Kurucu: `artifacts/TeknikServis-Setup-1.0.0-x64.exe` (52,1 MB; SHA-256 `artifacts/TeknikServis-Setup-1.0.0-x64.exe.sha256`).
+Kurucu: `Kurulum/TeknikServis-Kurulum.exe` (sürüm 1.0.0, 52,1 MB; SHA-256 derlemede `Kaynak/artifacts/TeknikServis-Kurulum.exe.sha256` dosyasına yazılır).
 Yükseltme denemesi için aynı yayın klasöründen `ISCC /DMyAppVersion=1.0.1` ile geçici bir 1.0.1 kurucusu üretildi (dağıtılmaz).
 Tüm denemelerde uygulama verisi `TEKNIKSERVIS_ROOT` ile geçici klasöre yönlendirildi; `%LOCALAPPDATA%\TeknikServis` hiç oluşmadı.
 Kurulum klasörü geçici dizindi; her deneme sonunda kurulum kaldırıldı (kaldırma kaydı ve Başlat menüsü kısayolu dâhil).
 
-**1) Kurulum, ilk yönetici ayarı, yükseltme, yeniden kurulum, kaldırma** (`scripts/kurulum-testi.ps1`; UI Automation ile, 23/23 kontrol geçti)
+**1) Kurulum, ilk yönetici ayarı, yükseltme, yeniden kurulum, kaldırma** (`Kaynak/Paketleme/kurulum-testi.ps1`; UI Automation ile, 23/23 kontrol geçti)
 
 | Kontrol | Sonuç |
 |---|---|
@@ -247,7 +250,7 @@ iptal kuralları, kasa alan kuralları, satış kuralları, şablon gidiş-dön�
 
 ## Bilinen sınırlamalar ve pilotta yapılacaklar
 
-- K14, K24, K40: ağ bağlantısı kapalı, ayrı .NET kurulmamış **temiz** Windows 11'de `scripts\kurulum-testi.ps1` çalıştırılmalı
+- K14, K24, K40: ağ bağlantısı kapalı, ayrı .NET kurulmamış **temiz** Windows 11'de `Kaynak\Paketleme\kurulum-testi.ps1` çalıştırılmalı
   (yönetici izni gerekmez; veri geçici klasöre yönlendirilir).
 - K17: ağ kapatılıp bilgisayar yeniden başlatıldıktan sonra giriş, servis kabulü, tahsilat, stok, satış, rapor, Excel ve belge elle denenmeli.
 - K20, K39: fiziksel yazıcıyla kâğıt çıktı ve yazıcı hatası (kâğıt yok / kapalı) pilotta denenmeli.

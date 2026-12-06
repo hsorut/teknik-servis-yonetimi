@@ -13,4 +13,4 @@ Yazılım "olduğu gibi" sağlanır. Yazılı bir sözleşmede aksi belirtilmedi
 örtük hiçbir garanti verilmez ve yazılımın kullanımından doğan zararlardan telif hakkı sahibi sorumlu tutulamaz.
 
 Uygulamanın kullandığı üçüncü taraf bileşenler kendi lisanslarına tabidir; ayrıntılar
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) dosyasındadır.
+[Belgeler/THIRD-PARTY-NOTICES.md](Belgeler/THIRD-PARTY-NOTICES.md) dosyasındadır.

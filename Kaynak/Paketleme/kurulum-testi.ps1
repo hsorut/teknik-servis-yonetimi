@@ -10,9 +10,9 @@
     Test sırasında ekrana pencereler gelir; fare/klavyeye dokunmayın.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\kurulum-testi.ps1 -Setup .\TeknikServis-Setup-1.0.0-x64.exe
+    powershell -ExecutionPolicy Bypass -File Kaynak\Paketleme\kurulum-testi.ps1 -Setup Kurulum\TeknikServis-Kurulum.exe
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\kurulum-testi.ps1 -Setup .\TeknikServis-Setup-1.0.0-x64.exe -UpgradeSetup .\TeknikServis-Setup-1.0.1-x64.exe
+    powershell -ExecutionPolicy Bypass -File Kaynak\Paketleme\kurulum-testi.ps1 -Setup Kurulum\TeknikServis-Kurulum.exe -UpgradeSetup <yeni-surum-klasoru>\TeknikServis-Kurulum.exe
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Setup,

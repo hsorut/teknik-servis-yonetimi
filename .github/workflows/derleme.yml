@@ -1,10 +1,11 @@
 # Her gönderimde ve çekme isteğinde: Release derleme + tüm testler (Windows; WPF ve SQLite gerektirir).
-# Kurucu üretilmez; kurulum dosyası yerelde scripts/build.ps1 ile üretilip GitHub Releases'e eklenir.
+# Kurucu burada üretilmez; Kurulum/TeknikServis-Kurulum.exe yerelde Kaynak/Paketleme/build.ps1 ile üretilip depoya eklenir.
 name: Derleme ve testler
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["Kurulum/**", "Belgeler/**", "*.md"]
   pull_request:
   workflow_dispatch:
 
@@ -26,13 +27,13 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Paketleri geri yükle
-        run: dotnet restore TeknikServis.sln
+        run: dotnet restore Kaynak/TeknikServis.sln
 
       - name: Derle (Release)
-        run: dotnet build TeknikServis.sln -c Release --no-restore
+        run: dotnet build Kaynak/TeknikServis.sln -c Release --no-restore
 
       - name: Testler
-        run: dotnet test tests/TeknikServis.Tests/TeknikServis.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-sonuclari.trx" --results-directory TestResults
+        run: dotnet test Kaynak/TeknikServis.Tests/TeknikServis.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-sonuclari.trx" --results-directory TestResults
 
       - name: Test sonuçlarını sakla
         if: always()

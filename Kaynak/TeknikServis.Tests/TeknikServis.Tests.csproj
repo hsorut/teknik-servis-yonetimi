@@ -16,8 +16,8 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TeknikServis.Core\TeknikServis.Core.csproj" />
-    <ProjectReference Include="..\..\src\TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj" />
+    <ProjectReference Include="..\TeknikServis.Core\TeknikServis.Core.csproj" />
+    <ProjectReference Include="..\TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

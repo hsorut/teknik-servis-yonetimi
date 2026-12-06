@@ -7,7 +7,10 @@
 ; soruları sorulmaz; kullanıcı klasörüne kurulur, Başlat menüsü ve masaüstü kısayolu oluşturulur.
 ; Paket hiçbir kullanıcı verisi, parola veya işletme bilgisi içermez: her bilgisayarda ilk açılışta işletme kendi unvanını ve
 ; yönetici parolasını belirler (ilk kurulum ekranı).
-; Sessiz kurulum: TeknikServis-Setup-x.y.z-x64.exe /VERYSILENT [/MERGETASKS=!desktopicon] [/DIR="..."]
+; Sessiz kurulum: TeknikServis-Kurulum.exe /VERYSILENT [/MERGETASKS=!desktopicon] [/DIR="..."]
+;
+; Konumlar (bu dosya Kaynak\Paketleme içindedir): yayın klasörü Kaynak\artifacts\publish\TeknikServis,
+; çıktı depo kökündeki Kurulum\TeknikServis-Kurulum.exe. Normalde Kaynak\Paketleme\build.ps1 tarafından derlenir.
 
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
@@ -38,9 +41,9 @@ PrivilegesRequiredOverridesAllowed=
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
-OutputDir=..\artifacts
-OutputBaseFilename=TeknikServis-Setup-{#MyAppVersion}-x64
-SetupIconFile=..\src\TeknikServis.Desktop\Assets\app.ico
+OutputDir=..\..\Kurulum
+OutputBaseFilename=TeknikServis-Kurulum
+SetupIconFile=..\TeknikServis.Desktop\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 Compression=lzma2/max

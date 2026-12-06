@@ -15,6 +15,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj" />
+    <ProjectReference Include="..\TeknikServis.Infrastructure\TeknikServis.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

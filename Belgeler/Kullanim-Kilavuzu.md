@@ -5,7 +5,7 @@ müşteri ya da işletme verisini dışarı göndermez.
 
 ## 1. Kurulum ve ilk açılış
 
-1. `TeknikServis-Setup-1.0.0-x64.exe` dosyasını çalıştırın, **Kur**'a ve ardından **Bitir**'e tıklayın; uygulama açılır.
+1. `TeknikServis-Kurulum.exe` dosyasını (depoda `Kurulum` klasöründe) çalıştırın, **Kur**'a ve ardından **Bitir**'e tıklayın; uygulama açılır.
    Klasör veya kısayol sorulmaz: Başlat menüsü ve masaüstü kısayolu kendiliğinden oluşur. Kurulum yönetici izni ve
    internet istemez; gerekli .NET çalışma ortamı paketin içindedir. Windows "bilgisayarınızı korudu" uyarısı gösterirse
    *Ek bilgi → Yine de çalıştır*'ı seçin (kurulum dosyası henüz dijital imzalı değildir).
